@@ -2,7 +2,7 @@
 
 How TopEdgeGuard is put together, where new code goes, and how it is run and tested.
 
-> **Nothing is decided or built yet, apart from the testing rules below.** Fill in this page as decisions are made, and update it when the code turns out differently.
+> **Nothing is decided or built yet, apart from the workflow scripts and testing rules below.** Fill in this page as decisions are made, and update it when the code turns out differently.
 
 ## Overview
 
@@ -14,7 +14,9 @@ Not decided yet.
 
 ### Where new code goes
 
-Not decided yet.
+Scripts for GitHub workflows go in `.github/scripts/`, with their tests beside them: `ai-label.mjs` is tested by `ai-label.test.mjs`.
+
+Where the app's code goes isn't decided yet.
 
 ## Development
 
@@ -22,7 +24,15 @@ Not decided yet.
 
 ## Testing
 
-The test tools aren't decided yet.
+The app's test tools aren't decided yet.
+
+Workflow scripts use Node's built-in test runner, so all you need is Node 22 or later:
+
+```sh
+node --test ".github/scripts/*.test.mjs"
+```
+
+The `Test scripts` workflow (`.github/workflows/test-scripts.yml`) runs the same command on every PR.
 
 ### Tests come first
 

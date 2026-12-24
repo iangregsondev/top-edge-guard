@@ -1,0 +1,46 @@
+name: AI label
+
+# Adds or removes the `bot:ai-assisted` label on a PR, from the `**AI:**` line in its
+# description. The rules are in .github/scripts/ai-label.mjs.
+# It must never fail a PR, so every step has `continue-on-error`.
+#
+# `pull_request_target` lets this change labels on PRs from forks. That access must
+# never reach code from the PR, so the script always comes from `main`. Never check
+# out or run code from the PR here.
+#
+# GitHub blocks `pull_request_target` on public repos by default. This runs only because
+# an Actions policy (Settings → Actions → Policies) allows that event for this file.
+# If you rename this file, update the policy too.
+
+on:
+  pull_request_target:
+    types: [opened, edited, reopened]
+
+permissions: {}
+
+concurrency:
+  group: ai-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  ai-label:
+    name: AI label
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        continue-on-error: true
+        with:
+          ref: main
+          persist-credentials: false
+
+      - name: Update the label
+        continue-on-error: true
+        run: node .github/scripts/ai-label.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}

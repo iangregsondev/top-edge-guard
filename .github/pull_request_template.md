@@ -5,7 +5,7 @@
 **AI:**
 
 <!-- Which AI tool you used and what it did, such as "Claude Code: wrote the tests and reviewed the code".
-If you didn't use AI, write only "None". -->
+If you didn't use AI, write only "None". Anything else, even "No" or "N/A", adds the `bot:ai-assisted` label. -->
 
 ## Evidence
 
