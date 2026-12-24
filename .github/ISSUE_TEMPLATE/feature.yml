@@ -1,0 +1,34 @@
+name: Feature request
+description: Suggest something new, or an improvement
+labels: [enhancement, needs-triage]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem
+      description: What are you trying to do, and what gets in the way?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What should exist or change?
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      description: How would we know it's done? Leave blank if you're not sure.
+      placeholder: "- [ ] The app can be turned off for one screen only"
+  - type: textarea
+    id: workaround
+    attributes:
+      label: Current workaround
+      description: How do you handle this today?
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything out of scope, examples or links.

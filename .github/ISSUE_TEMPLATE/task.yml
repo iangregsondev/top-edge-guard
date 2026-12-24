@@ -1,0 +1,23 @@
+name: Task
+description: Maintenance, such as docs, dependencies, refactoring or tooling
+labels: [needs-triage]
+body:
+  - type: textarea
+    id: goal
+    attributes:
+      label: Goal
+      description: What should be done, and why.
+    validations:
+      required: true
+  - type: textarea
+    id: criteria
+    attributes:
+      label: Acceptance criteria
+      placeholder: "- [ ] "
+    validations:
+      required: true
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes
+      description: Anything out of scope, or useful links.

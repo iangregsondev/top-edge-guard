@@ -1,0 +1,128 @@
+name: Issue approved
+
+# Fails a PR to `main` unless every issue it closes is open and labelled
+# `ready-for-agent` or `ready-for-human`, or the PR itself is labelled
+# `no-issue-needed`.
+# The labels are described in docs/agents/triage-labels.md.
+#
+# `pull_request_target` runs the version of this file on `main`, so a PR can't change
+# its own check. Never check out or run code from the PR here.
+#
+# GitHub blocks `pull_request_target` on public repos by default. This check runs only
+# because an Actions policy (Settings → Actions → Policies) allows that event for this
+# file. Without the policy, the check never runs and every PR to `main` is blocked.
+# If you rename this file, update the policy too.
+#
+# The "Protect main" ruleset requires this check by its job name, "Issue approved".
+# If you rename the job, update the ruleset too, or every PR will be blocked.
+#
+# If this check breaks and blocks an urgent PR, remove it from the ruleset, merge,
+# then add it back.
+
+on:
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize, labeled, unlabeled]
+    branches: [main]
+
+permissions: {}
+
+concurrency:
+  group: issue-approved-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  issue-approved:
+    name: Issue approved
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: read
+      pull-requests: read
+    steps:
+      - name: Check the issues this PR closes
+        run: |
+          query='
+            query($owner: String!, $repo: String!, $number: Int!) {
+              repository(owner: $owner, name: $repo) {
+                pullRequest(number: $number) {
+                  merged
+                  labels(first: 100) { nodes { name } }
+                  closingIssuesReferences(first: 100) {
+                    nodes {
+                      number
+                      state
+                      repository { nameWithOwner }
+                      labels(first: 100) { nodes { name } }
+                    }
+                  }
+                }
+              }
+            }'
+
+          # Leaves out issues in other repos, because their labels aren't our approval.
+          filter='.data.repository.pullRequest | {
+            merged,
+            labels: [.labels.nodes[].name],
+            issues: [
+              .closingIssuesReferences.nodes[]
+              | select(.repository.nameWithOwner == env.GH_REPO)
+              | {number, state, labels: [.labels.nodes[].name]}
+            ]
+          }'
+
+          # Tries again after an error, and also when there are no issues, because GitHub
+          # may not have linked them yet on a new PR. `no-issue-needed` makes that wait
+          # pointless.
+          for attempt in 1 2 3; do
+            if [ "$attempt" -gt 1 ]; then sleep 5; fi
+            pr=$(gh api graphql -F owner='{owner}' -F repo='{repo}' -F number="$PR_NUMBER" \
+              -f query="$query" --jq "$filter") || pr=""
+            if [ -n "$pr" ] && jq -e '.issues != [] or any(.labels[]; . == "no-issue-needed")' <<<"$pr" >/dev/null; then break; fi
+          done
+
+          if [ -z "$pr" ]; then
+            echo "::error::Couldn't check this PR, because GitHub didn't return its labels and issues. This doesn't mean a label is missing. A maintainer can press Re-run, or edit the PR description to run this check again."
+            exit 1
+          fi
+
+          echo "$pr"
+
+          # Merging closes the PR's issues, so a later run would fail for no reason.
+          if jq -e '.merged' <<<"$pr" >/dev/null; then
+            echo "Skipped: this PR is already merged."
+            exit 0
+          fi
+
+          if jq -e 'any(.labels[]; . == "no-issue-needed")' <<<"$pr" >/dev/null; then
+            echo "Passed: this PR is labelled no-issue-needed."
+            exit 0
+          fi
+
+          if jq -e '.issues == []' <<<"$pr" >/dev/null; then
+            echo "::error::This PR doesn't close an issue in this repo. Add \"Closes #123\" to the PR description, using an issue labelled ready-for-agent or ready-for-human. For a small wording fix, the maintainer can add the no-issue-needed label to this PR instead. If you link the issue from the sidebar, press Re-run afterwards."
+            exit 1
+          fi
+
+          closed=$(jq -r '[.issues[] | select(.state != "OPEN") | "#\(.number)"] | join(", ")' <<<"$pr")
+
+          unapproved=$(jq -r '[
+            .issues[]
+            | select(any(.labels[]; . == "ready-for-agent" or . == "ready-for-human") | not)
+            | "#\(.number)"
+          ] | join(", ")' <<<"$pr")
+
+          if [ -n "$closed" ]; then
+            echo "::error::This PR closes issues that are already closed: $closed. Use an open issue labelled ready-for-agent or ready-for-human instead. If the work on a closed issue isn't finished, ask the maintainer to reopen it."
+          fi
+
+          if [ -n "$unapproved" ]; then
+            echo "::error::This PR closes issues that aren't approved: $unapproved. The maintainer needs to label each one ready-for-agent or ready-for-human. After that, a maintainer can press Re-run, or edit the PR description to run this check again."
+          fi
+
+          if [ -n "$closed$unapproved" ]; then exit 1; fi
+
+          echo "Passed: every issue this PR closes is open and approved."
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
