@@ -2,11 +2,13 @@
 
 How TopEdgeGuard is put together, where new code goes, and how it is run and tested.
 
-> **Nothing is decided or built yet, apart from the workflow scripts and testing rules below.** Fill in this page as decisions are made, and update it when the code turns out differently.
+> **Nothing is decided or built yet, apart from the interface framework, workflow scripts and testing rules below.** Fill in this page as decisions are made, and update it when the code turns out differently.
 
 ## Overview
 
-Not decided yet.
+The interface uses SwiftUI, with AppKit only where SwiftUI can't do the job.
+
+The rest isn't decided yet.
 
 ## Layout
 
@@ -24,7 +26,7 @@ Not decided yet.
 
 ## Testing
 
-The app's test tools aren't decided yet.
+The app's tests use Swift Testing. Use XCTest only for what Swift Testing can't do, such as UI automation and performance tests.
 
 Workflow scripts use Node's built-in test runner, so all you need is Node 22 or later:
 

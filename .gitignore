@@ -136,6 +136,9 @@ iOSInjectionProject/
 # The Accio rule above would hide any folder of ours with this name.
 !Dependencies/
 
+# Reports from the Xcode build skills.
+.build-benchmark/
+
 ### Claude Code ###
 CLAUDE.local.md
 CLAUDE.repo.local.md
