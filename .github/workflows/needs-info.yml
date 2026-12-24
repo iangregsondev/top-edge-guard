@@ -1,0 +1,69 @@
+name: Needs info
+
+# Once a day, for open issues labelled `needs-info`:
+# - after a reply, replaces `needs-info` with `needs-triage`
+# - after 14 days with no reply, closes the issue
+# It also removes `needs-info` and `needs-triage` from closed issues.
+#
+# Any later comment by a person counts as a reply, including the maintainer's. So do
+# editing an older comment and most other changes, such as a new title or label. Ask
+# the question first, and add `needs-info` last.
+# The labels are described in docs/agents/triage-labels.md.
+#
+# GitHub turns off scheduled workflows in public repos after 60 days without activity.
+# If that happens, turn this one back on from the Actions tab.
+
+on:
+  schedule:
+    - cron: "30 1 * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+  group: needs-info
+  cancel-in-progress: false
+
+jobs:
+  needs-info:
+    name: Needs info
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write
+      actions: write # the stale action saves its progress in the Actions cache
+    steps:
+      - name: Handle replies and close quiet issues
+        uses: actions/stale@4391f3da665fdf50b6810c1a66712fb9ba21aa93 # v11
+        with:
+          only-issue-labels: needs-info
+          stale-issue-label: needs-info
+          days-before-issue-stale: -1
+          days-before-issue-close: 14
+          remove-issue-stale-when-updated: true
+          labels-to-add-when-unstale: needs-triage
+          close-issue-reason: not_planned
+          close-issue-message: >
+            Closing this because we asked for more information and haven't
+            heard back for at least 14 days. Thank you for the report. If you
+            can add the details, reply here and we'll take another look.
+          operations-per-run: 200
+          # Leave PRs alone.
+          days-before-pr-stale: -1
+          days-before-pr-close: -1
+          remove-pr-stale-when-updated: false
+
+      # The stale action leaves its label on the issues it closes, and people who
+      # close their own issue can't remove labels.
+      - name: Remove needs-* labels from closed issues
+        if: ${{ !cancelled() }}
+        run: |
+          for label in needs-info needs-triage; do
+            numbers=$(gh api --paginate "repos/$GH_REPO/issues?state=closed&labels=$label" --jq '.[] | select(.pull_request | not) | .number')
+            for number in $numbers; do
+              gh issue edit "$number" --remove-label "$label"
+            done
+          done
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
