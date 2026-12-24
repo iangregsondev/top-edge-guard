@@ -1,0 +1,46 @@
+{
+  "enabledPlugins": {
+    "swiftui-expert@swiftui-expert-skill": true,
+    "swift-concurrency@swift-concurrency-agent-skill": true,
+    "swift-testing-expert@swift-testing-agent-skill": true,
+    "xcode-build-skills@xcode-build-skills": true,
+    "core-data-expert@core-data-agent-skill": true
+  },
+  "extraKnownMarketplaces": {
+    "swiftui-expert-skill": {
+      "source": {
+        "source": "github",
+        "repo": "AvdLee/SwiftUI-Agent-Skill"
+      },
+      "autoUpdate": true
+    },
+    "swift-concurrency-agent-skill": {
+      "source": {
+        "source": "github",
+        "repo": "AvdLee/Swift-Concurrency-Agent-Skill"
+      },
+      "autoUpdate": true
+    },
+    "swift-testing-agent-skill": {
+      "source": {
+        "source": "github",
+        "repo": "AvdLee/Swift-Testing-Agent-Skill"
+      },
+      "autoUpdate": true
+    },
+    "xcode-build-skills": {
+      "source": {
+        "source": "github",
+        "repo": "AvdLee/Xcode-Build-Optimization-Agent-Skill"
+      },
+      "autoUpdate": true
+    },
+    "core-data-agent-skill": {
+      "source": {
+        "source": "github",
+        "repo": "AvdLee/Core-Data-Agent-Skill"
+      },
+      "autoUpdate": true
+    }
+  }
+}
