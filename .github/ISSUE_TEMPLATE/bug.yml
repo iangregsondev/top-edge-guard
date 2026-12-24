@@ -1,0 +1,65 @@
+name: Bug report
+description: Something is broken or doesn't behave as expected
+labels: [bug, needs-triage]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This issue is public.** Hide anything private in text, screenshots and logs, such as names, computer names, IP addresses and what's on the remote desktop.
+  - type: textarea
+    id: actual
+    attributes:
+      label: What happened
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: |
+        1. Open a remote desktop in Windows App and make it full screen
+        2. Move the pointer to the top of the screen
+        3. The Mac menu bar drops down
+    validations:
+      required: true
+  - type: dropdown
+    id: impact
+    attributes:
+      label: Effect on your Mac
+      options:
+        - The mouse or keyboard stops working properly
+        - The menu bar still drops down over the remote desktop
+        - The app doesn't start, or closes by itself
+        - Something else in the app doesn't work
+        - Display or wording only
+        - Not sure
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: TopEdgeGuard version or commit
+  - type: input
+    id: environment
+    attributes:
+      label: macOS and Windows App versions
+      placeholder: macOS 27.0.1, Windows App 11.4.5
+    validations:
+      required: true
+  - type: textarea
+    id: displays
+    attributes:
+      label: Screens
+      description: How many screens you use, how they're arranged, and which one shows the remote desktop.
+      placeholder: A MacBook with one external screen above it. The remote desktop is on the external screen.
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or screenshots
+      description: Check for private details first. Mention any other apps that change the mouse or the menu bar.
