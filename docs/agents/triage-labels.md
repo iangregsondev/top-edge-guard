@@ -12,17 +12,27 @@ The skills speak in terms of five canonical triage roles. This file maps those r
 
 When a skill mentions a role (e.g. "apply the AFK-ready triage label"), use the corresponding label string from this table.
 
-The label names are also written in `.github/workflows/issue-approved.yml`, the forms in `.github/ISSUE_TEMPLATE/`, `CLAUDE.md` and the rest of this file. If you rename a label, update all of them.
+The label names are also written in `.github/workflows/issue-approved.yml`, `.github/workflows/needs-info.yml`, the forms in `.github/ISSUE_TEMPLATE/`, `CLAUDE.md` and the rest of this file. If you rename a label, update all of them.
 
 ## Lifecycle
 
-Only the maintainer decides which triage label an issue gets. An agent can suggest one, but adds or changes it only after the maintainer agrees.
+Only the maintainer decides which triage label an issue gets. An agent can suggest one, but adds or changes it only after the maintainer agrees. The one exception is the `Needs info` workflow, described in steps 4 and 5.
 
 1. **Opening**: a new issue starts at `needs-triage`. The issue forms add it, but `gh issue create` doesn't use the forms, so add `--label needs-triage`. If the maintainer has already agreed the issue's content and label, use that label instead. Issues created by `/wayfinder` are the exception: they're for planning, so they carry only `wayfinder:` labels, never a triage label, and these steps don't apply to them.
-2. **Triage**: the maintainer replaces `needs-triage` with one of the other four labels. If that is `wontfix`, comment with the reason, then close the issue with `gh issue close <n> --reason "not planned"`. When asked what to work on next, an agent also lists the `needs-triage` and `needs-info` issues, and suggests what to do with each.
+2. **Triage**: the maintainer replaces `needs-triage` with one of the other four labels. If that is `wontfix`, comment with the reason, then close the issue with `gh issue close <n> --reason "not planned"`. When asked what to work on next, an agent also lists the `needs-triage` and `needs-info` issues, and any open issues with no triage label (apart from `wayfinder:` ones), and suggests what to do with each.
 3. **Starting work**: work starts only on `ready-for-agent` or `ready-for-human`. If an issue has neither, stop and tell the maintainer. The `Issue approved` check (`.github/workflows/issue-approved.yml`) enforces this on every PR to `main`: it fails unless every issue the PR closes is open and has one of those labels, apart from the [PRs with no issue](#prs-with-no-issue) below. Changing an issue's label doesn't run the check again, so afterwards press "Re-run" on any open PR that closes it, or edit the PR's description.
-4. **Waiting for information**: ask the question in a comment, and ask for the answer as a comment too, because an edited description can be missed. Then add `needs-info`. After a reply, replace `needs-info` with `needs-triage`. If there's no reply for 14 days, comment to say why you're closing it, then use the same command as for `wontfix`. Nothing does this automatically.
-5. **Closing**: a closed issue keeps no `needs-*` label, so whoever closes it removes `needs-triage` or `needs-info`. The other labels stay, as a record of the decision.
+4. **Waiting for information**: ask the question in a comment, and ask for the answer as a comment too, because an edited description doesn't always count as a reply. Make any other changes to the issue, then check whether an answer has already arrived. If it has, don't add `needs-info`: the workflow below would miss that answer. If not, add `needs-info` last.
+
+   After that, any comment by a person counts as a reply, even the maintainer's. So do editing an older comment and most other changes, such as a new title or label. To ask a follow-up question or edit a comment, remove `needs-info` first, then follow the same steps to add it again.
+
+   Once a day, the `Needs info` workflow (`.github/workflows/needs-info.yml`) checks the open `needs-info` issues:
+
+   - **After a reply**, it replaces `needs-info` with `needs-triage`.
+   - **After 14 days with no reply**, it closes the issue as not planned, with a comment saying why and how to continue. Editing the description either restarts the 14 days or counts as a reply.
+
+   It doesn't notice replies to issues that are already closed.
+
+5. **Closing**: a closed issue keeps no `needs-*` label, so whoever closes it removes `needs-triage` or `needs-info`. The `Needs info` workflow removes any they miss, once a day. The other labels stay, as a record of the decision.
 
    If the issue was finished, not closed as `wontfix` or for lack of a reply, its acceptance criteria also get checked off after it closes. Merging its PR usually closes it automatically, so this step is easy to miss. The maintainer checks them off, or an agent does once the maintainer agrees. If the issue has an agent brief (a comment written during triage), use only the brief's list. Any boxes in the issue body then stay empty, which is expected. Otherwise, use the list in the issue body. If there's no list, there's nothing to check off.
 
@@ -30,7 +40,7 @@ Only the maintainer decides which triage label an issue gets. An agent can sugge
    - If a point can only be verified after merging, check it off then, even though the issue is already closed.
    - If a point was dropped, not met or is still waiting to be verified, leave its box empty and say why in a comment.
 
-6. **Reopening**: a reply to a closed issue doesn't reopen it: only the maintainer decides that. If they reopen it, replace `ready-for-agent`, `ready-for-human` or `wontfix` with `needs-triage`, and uncheck any point that no longer holds. The old label was for the finished work, and leaving a `ready-for-*` label on would let a PR pass the `Issue approved` check before the issue is triaged again.
+6. **Reopening**: a reply to a closed issue doesn't reopen it: only the maintainer decides that, although people can reopen an issue they closed themselves. When an issue is reopened, replace `ready-for-agent`, `ready-for-human` or `wontfix` with `needs-triage`, or add `needs-triage` if it has no triage label, and uncheck any point that no longer holds. The old label was for the finished work, and leaving a `ready-for-*` label on would let a PR pass the `Issue approved` check before the issue is triaged again.
 
 ## PRs with no issue
 
