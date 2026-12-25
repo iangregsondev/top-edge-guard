@@ -1,0 +1,13 @@
+// The installed copy, which the installer contains.
+#include "Shared.xcconfig"
+
+PRODUCT_NAME = TopEdgeGuard
+// Permanent: see docs/adr/0002-bundle-identifiers.md.
+PRODUCT_BUNDLE_IDENTIFIER = com.iangregson.TopEdgeGuard
+
+SWIFT_OPTIMIZATION_LEVEL = -O
+SWIFT_COMPILATION_MODE = wholemodule
+DEBUG_INFORMATION_FORMAT = dwarf-with-dsym
+
+// Stops Xcode adding a permission that lets a debugger attach to the installed copy.
+CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO

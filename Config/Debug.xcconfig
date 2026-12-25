@@ -1,0 +1,10 @@
+// The development copy, which Xcode runs.
+#include "Shared.xcconfig"
+
+PRODUCT_NAME = TopEdgeGuard Dev
+// Permanent: see docs/adr/0002-bundle-identifiers.md.
+PRODUCT_BUNDLE_IDENTIFIER = com.iangregson.TopEdgeGuard.dev
+
+SWIFT_OPTIMIZATION_LEVEL = -Onone
+SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG
+ONLY_ACTIVE_ARCH = YES

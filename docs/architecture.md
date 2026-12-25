@@ -2,7 +2,7 @@
 
 How TopEdgeGuard is put together, where new code goes, and how it is run and tested.
 
-> **The app isn't built yet.** This page describes the design we agreed. Update it when the code turns out differently.
+> **Most of the app isn't built yet.** So far there is a menu bar icon with a Quit item, and a rules package with no rules in it. The rest of this page describes the design we agreed. Update it when the code turns out differently.
 
 ## Overview
 
@@ -24,7 +24,9 @@ The interface uses SwiftUI, with AppKit only where SwiftUI can't do the job. We 
 
 - bringing a window to the front
 - noticing which app is in front, and which screens have a camera notch
-- the menu bar icon, but only if SwiftUI's can't open the menu with both left and right click
+- quitting
+
+SwiftUI's menu bar icon opens the menu with both left and right click, so it doesn't need AppKit.
 
 The app uses the Swift 6 language mode. It isn't sandboxed, because Apple's App Sandbox would give each copy its own private files, and is likely to block changing mouse movements.
 
@@ -41,6 +43,8 @@ The app uses the Swift 6 language mode. It isn't sandboxed, because Apple's App 
 | `Config/` | Build settings, including an example of the signing file that stays on your Mac |
 | `scripts/` | Scripts that people run, such as the one that builds the installer |
 | `.github/scripts/` | Scripts that GitHub workflows run, with their tests beside them |
+
+A folder is added with its first file, so some of these don't exist yet. Xcode picks up new files in `App/` by itself. Change build settings in `Config/`, not in Xcode's settings editor, which saves them in the project file instead.
 
 ### Where new code goes
 
@@ -116,8 +120,10 @@ More than one row can fit. Show the first that does, from the top:
 
 The identifiers are permanent: see [ADR 0002](adr/0002-bundle-identifiers.md).
 
-- Your Apple Team ID goes in a file in `Config/` that git ignores.
-- Without a certificate the app still builds, but macOS sees every build as a new app, so its permission is lost each time.
+- The Debug configuration builds the development copy, and Release builds the installed copy. Xcode's Run and Profile both use Debug, so they never touch the installed copy's settings or permission.
+- To sign with your certificate, copy `Config/Signing.example.xcconfig` to `Config/Signing.xcconfig` and put in your Apple Team ID. Git ignores that file.
+- Without that file the app still builds, but macOS sees every build as a new app, so its permission is lost each time. A build warning says so.
+- `.worktreeinclude` lists that file, so tools that support it, such as Orca and Claude Code, copy it from the main checkout into each new worktree.
 - Quit the installed copy before you run the development copy.
 - Quit the development copy from its menu. Pressing Stop in Xcode, or running it again while it's open, probably counts as a bad ending, so it then starts switched off.
 - Xcode runs the app without the debugger by default. Pausing the app in the debugger also pauses the watchdog, which could leave the mouse stuck. Turn the debugger on only while Windows App isn't in full screen.
@@ -150,7 +156,7 @@ The rules' tests use Swift Testing and run without opening the app:
 swift test --package-path Rules
 ```
 
-Every PR runs them and checks that the app builds, on a GitHub runner with macOS 27.
+The `Build and test` workflow (`.github/workflows/build-and-test.yml`) runs them on every PR, then builds both copies without signing them. It uses the Xcode version named in that file.
 
 The app itself has no automated tests for now, because they would usually have to open it. Anything that makes a decision belongs in the rules, where it's tested, and the rest is checked by hand. If that changes, use Swift Testing, and XCTest only for what Swift Testing can't do, such as UI automation and performance tests.
 

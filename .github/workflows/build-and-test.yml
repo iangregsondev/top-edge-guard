@@ -1,0 +1,58 @@
+name: Build and test
+
+# Tests the rules, then builds both copies of the app without signing them, on every PR.
+#
+# This runs code from the PR, so keep it on `pull_request` with read-only access.
+# Never move it to `pull_request_target`, which could let a PR change this repo.
+#
+# The "Protect main" ruleset requires this check by its job name, "Build and test".
+# If you rename the job, update the ruleset too, or every PR will be blocked.
+# Don't skip it for some files with `paths`: a required check that never runs blocks the PR.
+#
+# If GitHub's `xcode-27` runner breaks and blocks an urgent PR, remove this check from the
+# ruleset, merge, then add it back.
+
+on:
+  pull_request:
+
+permissions: {}
+
+concurrency:
+  group: build-and-test-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  build-and-test:
+    name: Build and test
+    runs-on: xcode-27
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    env:
+      # Change this when the maintainer moves to a newer Xcode.
+      DEVELOPER_DIR: /Applications/Xcode_27.3.app/Contents/Developer
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+
+      - name: Test the rules
+        run: swift test --package-path Rules
+
+      - name: Build the development copy
+        run: >
+          xcodebuild build
+          -project TopEdgeGuard.xcodeproj
+          -scheme TopEdgeGuard
+          -configuration Debug
+          -destination "generic/platform=macOS"
+          CODE_SIGNING_ALLOWED=NO
+
+      - name: Build the installed copy
+        run: >
+          xcodebuild build
+          -project TopEdgeGuard.xcodeproj
+          -scheme TopEdgeGuard
+          -configuration Release
+          -destination "generic/platform=macOS"
+          CODE_SIGNING_ALLOWED=NO

@@ -139,6 +139,9 @@ iOSInjectionProject/
 # Reports from the Xcode build skills.
 .build-benchmark/
 
+# Your own signing settings, copied from Config/Signing.example.xcconfig.
+/Config/Signing.xcconfig
+
 ### Claude Code ###
 CLAUDE.local.md
 CLAUDE.repo.local.md
