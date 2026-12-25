@@ -2,7 +2,7 @@
 
 How TopEdgeGuard is put together, where new code goes, and how it is run and tested.
 
-> **Most of the app isn't built yet.** So far there is a menu bar icon with a Quit item, and a rules package with no rules in it. The rest of this page describes the design we agreed. Update it when the code turns out differently.
+> **Most of the app isn't built yet.** So far there is a menu bar icon with a Quit item, and the rules for which screens are guarded and where the cursor stops. The app doesn't use those rules yet. The rest of this page describes the design we agreed. Update it when the code turns out differently.
 
 ## Overview
 
@@ -14,11 +14,13 @@ The code has three parts:
 
 | Part | What it does | What it must not do |
 | --- | --- | --- |
-| **Rules** | Makes every decision. Takes an event and returns actions. | Import AppKit or SwiftUI, call macOS, read a clock or wait |
+| **Rules** | Makes every decision. Most rules take an event and return actions, and a few are plain calculations. | Import AppKit or SwiftUI, call macOS, read a clock or wait |
 | **Mac layer** | Turns what happens on the Mac into events, and carries out the actions | Make decisions |
 | **Interface** | Shows the status and settings, and passes on the user's choices, using SwiftUI | Make decisions, or talk to the Mac layer directly |
 
 For example, when macOS reports a permission change, the Mac layer sends that event to the rules. The rules return "let go of the mouse", and the Mac layer does it. See [ADR 0001](adr/0001-rules-return-actions.md).
+
+Three rules are plain calculations instead: which screens Windows App fills, which of those are guarded, and where the cursor may go. The same input always gives the same answer, so the order of events can't affect them. The rules that handle events use the first two. The Mac layer calls the third directly, because every mouse movement waits for the answer.
 
 The interface uses SwiftUI, with AppKit only where SwiftUI can't do the job. We expect to need AppKit for:
 
@@ -55,10 +57,10 @@ A folder is added with its first file, so some of these don't exist yet. Xcode p
 
 ## What is guarded
 
-- A screen can be guarded when one Windows App window (`com.microsoft.rdc.macos`) covers all of it. On a screen with a camera notch, a gap of up to 45 points at the top still counts.
+- A screen can be guarded when one Windows App window (`com.microsoft.rdc.macos`) covers all of it. Falling short by less than 1 point still counts, because positions can be fractions of a point. On a screen with a camera notch, a gap of up to 45 points at the top still counts.
 - The mode decides whether that screen is guarded. "Always, even if I'm using another app" guards it whichever app is in front. "Only while I'm using it" guards it only while Windows App is in front.
 - Screens are guarded separately.
-- The cursor stops at the chosen distance from the top: 8, 12 or 16 points. 4 points was tried and still let the menu bar drop down.
+- The cursor stops at the chosen distance from the top: 8, 12 or 16 points. A fast movement that would go past the top is stopped there too. 4 points was tried and still let the menu bar drop down.
 - Moving and dragging are both stopped. The cursor can still slide sideways.
 - Holding Cmd lets the cursor pass through. So does another screen directly above, but only along the part of the edge that the other screen touches.
 - The app checks windows, screens and its permission every 0.5 seconds, and as soon as a different app comes to the front. It reads which app owns a window and where the window is, never what's in it.

@@ -6,6 +6,10 @@ TopEdgeGuard stops the Mac menu bar dropping down over full-screen remote deskto
 
 ### Guarding
 
+**Filled screen**:
+A screen that one Windows App window covers completely, apart from a small gap allowed beside a camera notch. Whether it's also a **guarded screen** depends on the **mode**.
+_Avoid_: Full screen, covered screen
+
 **Guarded screen**:
 A screen that is filled by a Windows App window and whose **top edge** is protected at the moment. Each screen is guarded separately.
 _Avoid_: Protected display, active screen
