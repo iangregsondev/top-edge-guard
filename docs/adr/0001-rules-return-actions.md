@@ -12,3 +12,4 @@ An early prototype probably left a Mac unable to click, and the likely cause was
 - A new feature often needs a new event, a new action and the code that carries it out.
 - The current time arrives with each event. The rules never read a clock or wait.
 - The code that carries out the actions has no automated tests for now, so it stays small and is checked by hand.
+- A few rules are plain calculations, such as where the cursor may go. The same input always gives the same answer, so they can't get the order wrong, and they still never touch macOS.
