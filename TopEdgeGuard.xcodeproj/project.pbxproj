@@ -1,0 +1,222 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		7E0000000000000000000001 /* Rules in Frameworks */ = {isa = PBXBuildFile; productRef = 7E0000000000000000000002 /* Rules */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		7E0000000000000000000003 /* TopEdgeGuard.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = TopEdgeGuard.app; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		7E0000000000000000000004 /* App */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = App;
+			sourceTree = "<group>";
+		};
+		7E0000000000000000000005 /* Config */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			path = Config;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		7E0000000000000000000006 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				7E0000000000000000000001 /* Rules in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		7E0000000000000000000007 = {
+			isa = PBXGroup;
+			children = (
+				7E0000000000000000000004 /* App */,
+				7E0000000000000000000005 /* Config */,
+				7E0000000000000000000008 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		7E0000000000000000000008 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				7E0000000000000000000003 /* TopEdgeGuard.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		7E0000000000000000000009 /* TopEdgeGuard */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 7E000000000000000000000A /* Build configuration list for PBXNativeTarget "TopEdgeGuard" */;
+			buildPhases = (
+				7E000000000000000000000B /* Sources */,
+				7E0000000000000000000006 /* Frameworks */,
+				7E000000000000000000000C /* Resources */,
+				7E0000000000000000000014 /* Warn if signed without a certificate */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				7E0000000000000000000004 /* App */,
+			);
+			name = TopEdgeGuard;
+			packageProductDependencies = (
+				7E0000000000000000000002 /* Rules */,
+			);
+			productName = TopEdgeGuard;
+			productReference = 7E0000000000000000000003 /* TopEdgeGuard.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		7E000000000000000000000D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastUpgradeCheck = 2730;
+			};
+			buildConfigurationList = 7E000000000000000000000E /* Build configuration list for PBXProject "TopEdgeGuard" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = 7E0000000000000000000007;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				7E000000000000000000000F /* XCLocalSwiftPackageReference "Rules" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 7E0000000000000000000008 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				7E0000000000000000000009 /* TopEdgeGuard */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		7E000000000000000000000C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXShellScriptBuildPhase section */
+		7E0000000000000000000014 /* Warn if signed without a certificate */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputPaths = (
+			);
+			name = "Warn if signed without a certificate";
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "if [ \"$CODE_SIGNING_ALLOWED\" != NO ] && [ \"$CODE_SIGN_IDENTITY\" = - ]; then\n  echo \"warning: Not signed with your certificate, so macOS will forget the app's permission after each build. To fix this, copy Config/Signing.example.xcconfig to Config/Signing.xcconfig and put in your Team ID.\"\nfi\n";
+		};
+/* End PBXShellScriptBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		7E000000000000000000000B /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		7E0000000000000000000010 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		7E0000000000000000000011 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+			};
+			name = Release;
+		};
+		7E0000000000000000000012 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7E0000000000000000000005 /* Config */;
+			baseConfigurationReferenceRelativePath = Debug.xcconfig;
+			buildSettings = {
+			};
+			name = Debug;
+		};
+		7E0000000000000000000013 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 7E0000000000000000000005 /* Config */;
+			baseConfigurationReferenceRelativePath = Release.xcconfig;
+			buildSettings = {
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		7E000000000000000000000A /* Build configuration list for PBXNativeTarget "TopEdgeGuard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E0000000000000000000012 /* Debug */,
+				7E0000000000000000000013 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		7E000000000000000000000E /* Build configuration list for PBXProject "TopEdgeGuard" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				7E0000000000000000000010 /* Debug */,
+				7E0000000000000000000011 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		7E000000000000000000000F /* XCLocalSwiftPackageReference "Rules" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Rules;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		7E0000000000000000000002 /* Rules */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = Rules;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = 7E000000000000000000000D /* Project object */;
+}

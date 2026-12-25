@@ -1,0 +1,31 @@
+// Settings for both copies of the app. Debug.xcconfig and Release.xcconfig add their own.
+
+// Version
+MARKETING_VERSION = 1.0.0
+CURRENT_PROJECT_VERSION = 1
+
+// Platform
+SDKROOT = macosx
+MACOSX_DEPLOYMENT_TARGET = 27.0
+
+// Swift
+SWIFT_VERSION = 6.0
+SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor
+PRODUCT_MODULE_NAME = TopEdgeGuard
+
+// App information. LSUIElement hides the Dock icon.
+GENERATE_INFOPLIST_FILE = YES
+INFOPLIST_KEY_LSUIElement = YES
+
+// Turns off an old way of finding C headers that Xcode warns about.
+ALWAYS_SEARCH_USER_PATHS = NO
+
+// Security. docs/architecture.md says why the app isn't sandboxed.
+ENABLE_APP_SANDBOX = NO
+ENABLE_HARDENED_RUNTIME = YES
+
+// Signing. "-" means "to run locally", which needs no certificate.
+// Signing.xcconfig replaces these if it exists: see Signing.example.xcconfig.
+CODE_SIGN_STYLE = Manual
+CODE_SIGN_IDENTITY = -
+#include? "Signing.xcconfig"
