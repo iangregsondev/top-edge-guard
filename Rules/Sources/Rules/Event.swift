@@ -19,4 +19,6 @@ public enum Event: Sendable {
     case switchedOff
     /// The user changed the mode. The app checked the Mac again straight away.
     case modeChanged(Mode, Check)
+    /// A normal quit is happening, and nothing can stop it now.
+    case quitting
 }

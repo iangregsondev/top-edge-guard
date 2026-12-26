@@ -26,6 +26,10 @@ final class AppController {
         carryOut(actions)
     }
 
+    func appIsQuitting() {
+        send(.quitting)
+    }
+
     private func send(_ event: Event) {
         carryOut(rules.handle(event, at: SuspendingClock().now))
     }
@@ -37,6 +41,7 @@ final class AppController {
             case .saveOn: SavedSettings.offReason = nil
             case .saveOff(let reason): SavedSettings.offReason = reason
             case .quit: NSApplication.shared.terminate(nil)
+            case .removeMarker: RunningMarker.remove(from: Start.folder)
             }
         }
     }

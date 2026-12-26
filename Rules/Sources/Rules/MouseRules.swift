@@ -35,6 +35,8 @@ public struct MouseRules: Sendable {
     /// have to deal with "unknown".
     ///
     /// `offReason` is the one that was saved, or `nil` if the app was on.
+    /// `lastRunEndedBadly` is whether the marker was still there. After a problem, a normal
+    /// quit keeps it too, in case `offReason` was lost.
     public static func open(
         with check: Check,
         mode: Mode,
@@ -51,9 +53,12 @@ public struct MouseRules: Sendable {
     /// `time` is when it happened. `SuspendingClock` pauses while the Mac is asleep.
     public mutating func handle(_ event: Event, at time: SuspendingClock.Instant) -> [Action] {
         if hasQuit {
+            switch event {
             // If macOS lets the app hold the mouse after all, it must still let go.
-            if case .started = event { return [.letGo] }
-            return []
+            case .started: return [.letGo]
+            case .quitting: break // Decided below, like any other normal quit.
+            default: return []
+            }
         }
 
         switch event {
@@ -96,6 +101,12 @@ public struct MouseRules: Sendable {
         case .modeChanged(let newMode, let check):
             mode = newMode
             return use(check, at: time)
+
+        case .quitting:
+            hasQuit = true
+            // The reason may not have been saved, so the marker makes sure the app starts off.
+            let isOffAfterProblem = offReason?.isProblem == true
+            return isOffAfterProblem ? [.letGo] : [.letGo, .removeMarker]
         }
     }
 

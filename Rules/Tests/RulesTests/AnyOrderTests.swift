@@ -17,6 +17,7 @@ private let events: [(name: String, event: Event)] = [
     ("enabled: no permission", .enabled(makeCheck(hasPermission: false))),
     ("switched off", .switchedOff),
     ("mode: only while using", .modeChanged(.onlyWhileUsing, makeCheck())),
+    ("quitting", .quitting),
 ]
 
 private extension Event {
@@ -36,14 +37,18 @@ private struct Story {
     var mayBeHolding = false
     var hasHeld = false
     var isOff = false
+    var hasProblem = false
     var hasQuit = false
     var isSystemSettingsInFront = false
     var lastPermissionChange: SuspendingClock.Instant?
 
-    init(openedAt check: Check, offReason: OffReason?) {
-        let (rules, actions) = MouseRules.open(with: check, mode: .always, offReason: offReason, lastRunEndedBadly: false)
+    init(openedAt check: Check, offReason: OffReason?, lastRunEndedBadly: Bool) {
+        let (rules, actions) = MouseRules.open(
+            with: check, mode: .always, offReason: offReason, lastRunEndedBadly: lastRunEndedBadly
+        )
         self.rules = rules
-        isOff = offReason != nil
+        hasProblem = lastRunEndedBadly || (offReason != nil && offReason != .chosenByUser)
+        isOff = hasProblem || offReason == .chosenByUser
         mayBeHolding = actions.contains(.holdMouse)
     }
 
@@ -53,6 +58,7 @@ private struct Story {
         let hadQuit = hasQuit
         var userChoseEnabled = false
         var isPermissionGone = false
+        var hasRemovedMarker = false
         switch next.event {
         case .permissionChanged: lastPermissionChange = time
         case .started: (mayBeHolding, hasHeld) = (true, true)
@@ -63,7 +69,17 @@ private struct Story {
             (mayBeHolding, hasHeld) = (false, true)
             isPermissionGone = !hasPermission
         case .enabled: userChoseEnabled = true
+        case .quitting: hasQuit = true
         default: break
+        }
+
+        // Once the app is quitting, the rules ignore these.
+        if !hadQuit {
+            switch next.event {
+            case .refused(hasPermission: true), .stopped(hasPermission: true): hasProblem = true
+            case .enabled: hasProblem = false
+            default: break
+            }
         }
 
         let isWaiting = lastPermissionChange.map { $0.duration(to: time) < .seconds(1) } ?? false
@@ -84,15 +100,24 @@ private struct Story {
                 isOff = false
             case .saveOff: isOff = true
             case .quit: hasQuit = true
+            case .removeMarker: hasRemovedMarker = true
             }
+        }
+
+        if case .quitting = next.event {
+            if mayBeHolding { return "quit without letting go" }
+            if hasProblem && hasRemovedMarker { return "removed the marker after a problem" }
+            if !hasProblem && !hasRemovedMarker { return "kept the marker without a problem" }
+        } else if hasRemovedMarker {
+            return "removed the marker while still open"
         }
 
         if hadQuit {
             if mayBeHolding { return "held the mouse after quitting" }
-            return actions.allSatisfy { $0 == .letGo } ? nil : "did something after quitting"
+            return actions.allSatisfy { $0 == .letGo || $0 == .removeMarker } ? nil : "did something after quitting"
         }
         if let index = actions.firstIndex(of: .letGo), index != 0 { return "did something before letting go" }
-        if hasQuit && !hasHeld { return "quit without having held the mouse" }
+        if actions.contains(.quit) && !hasHeld { return "quit without having held the mouse" }
         if isPermissionGone && hasHeld && !hasQuit { return "didn't quit without permission" }
         if mayBeHolding && isSystemSettingsInFront { return "held the mouse while System Settings was in front" }
         if mayBeHolding && isOff { return "held the mouse while off" }
@@ -104,10 +129,15 @@ private struct Story {
     }
 }
 
-@Test("In any order of events, the app keeps its promises", arguments: [nil, OffReason.stoppedByMacOS])
-func keepsItsPromisesInAnyOrder(offReason: OffReason?) {
+@Test("In any order of events, the app keeps its promises", arguments: [
+    (offReason: nil, lastRunEndedBadly: false),
+    (offReason: OffReason.stoppedByMacOS, lastRunEndedBadly: false),
+    (offReason: .chosenByUser, lastRunEndedBadly: false),
+    (offReason: nil, lastRunEndedBadly: true),
+])
+func keepsItsPromisesInAnyOrder(offReason: OffReason?, lastRunEndedBadly: Bool) {
     let start = SuspendingClock().now
-    var stories = [Story(openedAt: makeCheck(), offReason: offReason)]
+    var stories = [Story(openedAt: makeCheck(), offReason: offReason, lastRunEndedBadly: lastRunEndedBadly)]
 
     // Every possible story of 4 events, 0.4 seconds apart, so the wait covers a few of them.
     for step in 1...4 {

@@ -8,4 +8,6 @@ public enum Action: Equatable, Sendable {
     case saveOff(OffReason)
     /// Close the app as a normal quit.
     case quit
+    /// Remove the marker, so the app can start switched on next time.
+    case removeMarker
 }

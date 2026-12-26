@@ -25,15 +25,10 @@ struct TopEdgeGuardApp: App {
     /// "TopEdgeGuard Dev" or "TopEdgeGuard", from `PRODUCT_NAME` in `Config/`.
     private let name = Bundle.main.object(forInfoDictionaryKey: "CFBundleName") as? String ?? "TopEdgeGuard"
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
-    @State private var controller: AppController
-
-    init() {
-        controller = AppController(lastRunEndedBadly: Start.lastRunEndedBadly)
-    }
 
     var body: some Scene {
         MenuBarExtra {
-            AppMenu(appName: name, controller: controller)
+            AppMenu(appName: name, controller: delegate.controller)
         } label: {
             // A temporary icon, until the app has its own. VoiceOver reads the label.
             Image(systemName: "menubar.rectangle")
