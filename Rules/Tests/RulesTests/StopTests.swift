@@ -20,7 +20,7 @@ func switchesOffWhenStopped(eventsBefore: [Event]) {
 
     let actions = rules.handle(.stopped(hasPermission: true), at: start)
 
-    #expect(actions == [.letGo, .saveOff(.stoppedByMacOS)])
+    #expect(actions == [.letGo, .saveOff(.stoppedByMacOS), .closePermissionWindow])
     #expect(rules.status.rawValue == off)
     #expect(rules.guardedScreens.isEmpty)
 
@@ -50,7 +50,7 @@ func keepsTheMostImportantReason(events: [Event]) {
     var (rules, _) = MouseRules.open(with: makeCheck(), mode: .always)
     _ = rules.handle(events[0], at: start)
 
-    #expect(rules.handle(events[1], at: start) == [.letGo, .saveOff(.stoppedByMacOS)])
+    #expect(rules.handle(events[1], at: start) == [.letGo, .saveOff(.stoppedByMacOS), .closePermissionWindow])
     #expect(rules.status.rawValue == off)
 }
 

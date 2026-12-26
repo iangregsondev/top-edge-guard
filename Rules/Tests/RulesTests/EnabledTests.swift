@@ -7,7 +7,7 @@ private let start = SuspendingClock().now
 func switchesOffWhenAsked() {
     var (rules, _) = MouseRules.open(with: makeCheck(), mode: .always)
 
-    #expect(rules.handle(.switchedOff, at: start) == [.letGo, .saveOff(.chosenByUser)])
+    #expect(rules.handle(.switchedOff, at: start) == [.letGo, .saveOff(.chosenByUser), .closePermissionWindow])
     #expect(rules.status.rawValue == "Off")
     #expect(rules.guardedScreens.isEmpty)
 
@@ -20,7 +20,7 @@ func switchingOffKeepsAProblem() {
     var (rules, _) = MouseRules.open(with: makeCheck(), mode: .always)
     _ = rules.handle(.refused(hasPermission: true), at: start)
 
-    #expect(rules.handle(.switchedOff, at: start) == [.letGo, .saveOff(.couldNotStart)])
+    #expect(rules.handle(.switchedOff, at: start) == [.letGo, .saveOff(.couldNotStart), .closePermissionWindow])
     #expect(rules.status.rawValue == "Off: couldn't start. Choose Enabled to try again")
 }
 
@@ -35,13 +35,15 @@ func switchesOnWhenAsked(reason: OffReason) {
 }
 
 @Test("Choosing Enabled uses the check that comes with it", arguments: [
-    (check: makeCheck(hasPermission: false), status: "Needs permission in System Settings"),
-    (check: makeCheck(isScreenFilled: false), status: "On: waiting for Windows App to fill a screen"),
+    (check: makeCheck(hasPermission: false),
+     actions: [Action.saveOn, .showPermissionWindow], status: "Needs permission in System Settings"),
+    (check: makeCheck(isScreenFilled: false),
+     actions: [.saveOn], status: "On: waiting for Windows App to fill a screen"),
 ])
-func usesTheCheckThatComesWithEnabled(check: Check, status: String) {
+func usesTheCheckThatComesWithEnabled(check: Check, actions: [Action], status: String) {
     var (rules, _) = MouseRules.open(with: makeCheck(), mode: .always, offReason: .chosenByUser, lastRunEndedBadly: false)
 
-    #expect(rules.handle(.enabled(check), at: start) == [.saveOn])
+    #expect(rules.handle(.enabled(check), at: start) == actions)
     #expect(rules.status.rawValue == status)
 }
 
@@ -51,21 +53,21 @@ func triesOnceEachTime() {
 
     for _ in 1...2 {
         #expect(rules.handle(.enabled(makeCheck()), at: start) == [.saveOn, .holdMouse])
-        #expect(rules.handle(.refused(hasPermission: true), at: start) == [.letGo, .saveOff(.couldNotStart)])
+        #expect(rules.handle(.refused(hasPermission: true), at: start) == [.letGo, .saveOff(.couldNotStart), .closePermissionWindow])
         #expect(rules.handle(.checked(makeCheck()), at: start).isEmpty)
     }
 }
 
 @Test("Choosing Enabled doesn't skip the wait after a permission change", arguments: [
-    (hasPermission: true, status: "On: paused for a moment after a permission change"),
-    (hasPermission: false, status: "Needs permission in System Settings"),
+    (hasPermission: true, actions: [Action.saveOn], status: "On: paused for a moment after a permission change"),
+    (hasPermission: false, actions: [.saveOn, .showPermissionWindow], status: "Needs permission in System Settings"),
 ])
-func enablingDoesNotSkipTheWait(hasPermission: Bool, status: String) {
+func enablingDoesNotSkipTheWait(hasPermission: Bool, actions: [Action], status: String) {
     var (rules, _) = MouseRules.open(with: makeCheck(), mode: .always, offReason: .chosenByUser, lastRunEndedBadly: false)
     _ = rules.handle(.permissionChanged, at: start)
 
     let early = Event.enabled(makeCheck(hasPermission: hasPermission))
-    #expect(rules.handle(early, at: start.advanced(by: .milliseconds(500))) == [.saveOn])
+    #expect(rules.handle(early, at: start.advanced(by: .milliseconds(500))) == actions)
     #expect(rules.status.rawValue == status)
 
     #expect(rules.handle(.checked(makeCheck()), at: start.advanced(by: .seconds(1))) == [.holdMouse])

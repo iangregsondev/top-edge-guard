@@ -16,7 +16,7 @@ func switchesOffWhenRefused(eventsBefore: [Event]) {
 
     let actions = rules.handle(.refused(hasPermission: true), at: start)
 
-    #expect(actions == [.letGo, .saveOff(.couldNotStart)])
+    #expect(actions == [.letGo, .saveOff(.couldNotStart), .closePermissionWindow])
     #expect(rules.status.rawValue == off)
     #expect(rules.guardedScreens.isEmpty)
 }
@@ -71,7 +71,7 @@ func quitsWithoutPermissionEvenWhenOff() {
 }
 
 @Test("A refusal still counts during the wait after a permission change, and doesn't end the wait", arguments: [
-    (hasPermission: true, actions: [Action.letGo, .saveOff(.couldNotStart)], status: off, afterTheWait: []),
+    (hasPermission: true, actions: [Action.letGo, .saveOff(.couldNotStart), .closePermissionWindow], status: off, afterTheWait: []),
     (hasPermission: false, actions: [], status: "Needs permission in System Settings", afterTheWait: [Action.holdMouse]),
 ])
 func countsARefusalDuringTheWait(hasPermission: Bool, actions: [Action], status: String, afterTheWait: [Action]) {

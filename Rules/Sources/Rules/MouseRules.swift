@@ -44,7 +44,13 @@ public struct MouseRules: Sendable {
         lastRunEndedBadly: Bool
     ) -> (rules: MouseRules, actions: [Action]) {
         var rules = MouseRules(check: check, mode: mode, offReason: offReason)
-        let actions = lastRunEndedBadly ? rules.switchOff(because: .endedBadly) : rules.holdOrLetGo()
+        let actions: [Action] = if lastRunEndedBadly {
+            rules.switchOff(because: .endedBadly)
+        } else if rules.status == .needsPermission {
+            [.showPermissionWindow]
+        } else {
+            rules.holdOrLetGo()
+        }
         return (rules, actions)
     }
 
@@ -93,6 +99,7 @@ public struct MouseRules: Sendable {
 
             var actions = use(check, at: time)
             actions.insert(.saveOn, at: actions.first == .letGo ? 1 : 0)
+            if status == .needsPermission && !hasQuit { actions.append(.showPermissionWindow) }
             return actions
 
         case .switchedOff:
@@ -136,7 +143,8 @@ public struct MouseRules: Sendable {
         offReason = reason
         hasAskedToHold = false
         (status, guardedScreens) = (reason.status, [])
-        return [.letGo, .saveOff(reason)]
+        // The rules don't know whether the user has closed the window, so always ask.
+        return [.letGo, .saveOff(reason), .closePermissionWindow]
     }
 
     private mutating func quit() -> [Action] {

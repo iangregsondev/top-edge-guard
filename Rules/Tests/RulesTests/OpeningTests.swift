@@ -17,14 +17,29 @@ func opensWaitingForAFilledScreen() {
     #expect(actions.isEmpty)
 }
 
-@Test("Without permission, the app says it needs it and doesn't hold the mouse, even for a guarded screen")
+@Test("Without permission, the app shows the permission window and doesn't hold the mouse, even for a filled screen")
 func opensNeedingPermission() {
     let check = Check(hasPermission: false, screens: [screen], windows: [fillingWindow], appInFront: "com.apple.finder")
 
     let (rules, actions) = MouseRules.open(with: check, mode: .always)
 
     #expect(rules.status.rawValue == "Needs permission in System Settings")
-    #expect(actions.isEmpty)
+    #expect(actions == [.showPermissionWindow])
+}
+
+@Test("If the app opens switched off, it doesn't show the permission window", arguments: [
+    (offReason: nil, lastRunEndedBadly: true),
+    (offReason: OffReason.chosenByUser, lastRunEndedBadly: false),
+])
+func opensSwitchedOffWithoutAsking(offReason: OffReason?, lastRunEndedBadly: Bool) {
+    let (_, actions) = MouseRules.open(
+        with: makeCheck(hasPermission: false),
+        mode: .always,
+        offReason: offReason,
+        lastRunEndedBadly: lastRunEndedBadly
+    )
+
+    #expect(!actions.contains(.showPermissionWindow))
 }
 
 @Test("With permission and a guarded screen, the app holds the mouse")
