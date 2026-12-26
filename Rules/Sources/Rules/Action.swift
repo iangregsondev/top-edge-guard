@@ -2,6 +2,10 @@
 public enum Action: Equatable, Sendable {
     case holdMouse
     case letGo
+    /// Explain why the app needs permission, before macOS asks for it.
+    case showPermissionWindow
+    /// Close the permission window, if it's open.
+    case closePermissionWindow
     /// Save that the app is on, and forget why it was off.
     case saveOn
     /// Save that the app is off, and why, so it's still off when it's opened again.

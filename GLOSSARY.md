@@ -36,6 +36,10 @@ _Avoid_: Bypass, override
 The user's consent, given in System Settings, for the app to change mouse movements. macOS calls it Accessibility permission, though the name of its page varies.
 _Avoid_: Trust, access, authorisation
 
+**Permission window**:
+The window that explains why the app needs **permission** and what it never does, before macOS asks. It changes to "You're all set" once permission is given.
+_Avoid_: Permission screen, onboarding, prompt
+
 **Hold the mouse**:
 To be in a position to change mouse movements. While the app holds the mouse, every movement waits for the app's answer.
 _Avoid_: Grab, capture, hook, tap

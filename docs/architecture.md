@@ -2,7 +2,7 @@
 
 How TopEdgeGuard is put together, where new code goes, and how it is run and tested.
 
-> **The app never holds the mouse yet.** So far there are all the rules, the menu, the saved settings, the lock and the marker. The status can say "On" while nothing is protected, and it only updates when the app opens or the user switches Enabled on or off. The rest of this page describes the design we agreed. Update it when the code turns out differently.
+> **The app never holds the mouse yet.** So far there are all the rules, the regular check, the menu, the permission window, the saved settings, the lock and the marker. The status can say "On" while nothing is protected, and can take about half a second to notice that a different app came to the front. The rest of this page describes the design we agreed. Update it when the code turns out differently.
 
 ## Overview
 
@@ -95,9 +95,9 @@ If the app can't create the lock or the marker, for example because the disk is 
 
 ## Interface
 
-- **Menu:** the status, Enabled, Settings, About and Quit. It must open with both left and right click.
+- **Menu:** the status, Enabled, Settings, About and Quit. It must open with both left and right click. While permission is needed, "Give Permission…" is just below the status, and opens the permission window or brings it back to the front.
 - **Settings:** the status and Enabled again, then the mode, distance, icon, "Open at login" and a reminder about Cmd. Opening the app while it's running shows this window, in case the menu bar icon is hidden.
-- **Permission:** explains why the app needs permission and what it never does, before macOS asks. It appears when the app opens switched on without permission, or is switched on without permission. It has "Not Now" and "Open System Settings", and changes to "You're all set" once permission is given.
+- **Permission window:** explains why the app needs permission and what it never does, before macOS asks. It appears when the app opens switched on without permission, or is switched on without permission, but not if the permission is removed while the app is running. It has "Not Now" and "Open System Settings", which is the only thing that makes macOS ask. It changes to "You're all set" once permission is given, and back if it's removed. It closes when the app is switched off. It comes to the front when it opens, but not when permission is given, because the user is then in System Settings.
 - **About:** the icon, name, version and build number, what the app does, links to the repo and the bug form, the copyright, and a note that Microsoft didn't make it.
 
 ### Status
@@ -154,6 +154,8 @@ The package contains no scripts of ours, because they would run with full contro
 - Windows App's own window is guarded when it fills a screen, even if it shows the list of devices.
 - On a screen with a camera notch, a large window that isn't in full screen can count as filling the screen if the Dock is hidden.
 - If another screen sits directly above, the cursor can touch the top edge on its way there, so the menu bar may drop down.
+- The permission window names the page in System Settings in English, even if macOS uses another language.
+- While Windows App is in full screen, the permission window opens on another screen. With only one screen, this hasn't been tested.
 - The app can't tell a freeze from a power cut, so it starts switched off after both.
 - If the reason for being off couldn't be saved, the status may say that the app didn't close properly last time, even if macOS stopped it or refused to start it. It still starts switched off.
 - When it quits because the permission was lost, nothing says so until it's opened again.
@@ -200,6 +202,8 @@ Also check that the app does its job:
 - Holding Cmd lets the cursor reach the menu bar.
 - With a screen directly above, the cursor can reach it. Skip this if you can't arrange screens that way.
 - With the installed copy running, the development copy says so and closes. The same happens the other way round.
+- Without permission, the permission window appears when the app opens, and macOS doesn't ask until "Open System Settings" is chosen. That button opens the right page, with the app in its list. Check this on each new version of macOS, because Apple doesn't document the link to that page.
+- The permission window changes to "You're all set" when permission is given, and VoiceOver says so. Return, Esc and Cmd-W work, and VoiceOver reads everything in the window.
 
 The first change that holds a real mouse must already include every safety rule.
 

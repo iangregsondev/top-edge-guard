@@ -14,7 +14,7 @@ func startsOffAfterABadEnding(savedReason: OffReason?) {
         with: makeCheck(), mode: .always, offReason: savedReason, lastRunEndedBadly: true
     )
 
-    #expect(actions == [.letGo, .saveOff(.endedBadly)])
+    #expect(actions == [.letGo, .saveOff(.endedBadly), .closePermissionWindow])
     #expect(rules.status.rawValue == endedBadly)
     #expect(rules.guardedScreens.isEmpty)
 
@@ -47,6 +47,6 @@ func keepsAMoreImportantReasonAfterABadEnding(reason: OffReason) {
         with: makeCheck(), mode: .always, offReason: reason, lastRunEndedBadly: true
     )
 
-    #expect(actions == [.letGo, .saveOff(reason)])
+    #expect(actions == [.letGo, .saveOff(reason), .closePermissionWindow])
     #expect(rules.status.rawValue != endedBadly)
 }

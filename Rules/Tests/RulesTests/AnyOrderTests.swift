@@ -95,6 +95,9 @@ private struct Story {
                 if mayBeHolding { return "asked to hold the mouse twice" }
                 mayBeHolding = true
             case .letGo: mayBeHolding = false
+            case .showPermissionWindow:
+                if !userChoseEnabled { return "showed the permission window without the user choosing Enabled" }
+            case .closePermissionWindow: break
             case .saveOn:
                 if !userChoseEnabled { return "switched on without the user choosing Enabled" }
                 isOff = false
