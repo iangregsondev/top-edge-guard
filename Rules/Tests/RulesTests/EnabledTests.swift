@@ -79,3 +79,16 @@ func enablingWithoutPermissionQuits() {
 
     #expect(rules.handle(.enabled(makeCheck(hasPermission: false)), at: start) == [.letGo, .saveOn, .quit])
 }
+
+@Test("The app is enabled until it's switched off, even if it needs permission", arguments: [true, false])
+func knowsWhetherItIsEnabled(hasPermission: Bool) {
+    let check = makeCheck(hasPermission: hasPermission)
+    var (rules, _) = MouseRules.open(with: check, mode: .always)
+    #expect(rules.isEnabled)
+
+    _ = rules.handle(.switchedOff, at: start)
+    #expect(!rules.isEnabled)
+
+    _ = rules.handle(.enabled(check), at: start)
+    #expect(rules.isEnabled)
+}

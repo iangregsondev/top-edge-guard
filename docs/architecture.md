@@ -2,7 +2,7 @@
 
 How TopEdgeGuard is put together, where new code goes, and how it is run and tested.
 
-> **Most of the app isn't built yet.** So far there is a menu bar icon with a Quit item, and all the rules, such as which screens are guarded, where the cursor stops and when to hold the mouse. The app doesn't use the rules yet. The rest of this page describes the design we agreed. Update it when the code turns out differently.
+> **The app never holds the mouse yet.** So far there are all the rules, the menu, the saved settings, the lock and the marker. The status can say "On" while nothing is protected, and it only updates when the app opens or the user switches Enabled on or off. The rest of this page describes the design we agreed. Update it when the code turns out differently.
 
 ## Overview
 
@@ -22,13 +22,14 @@ For example, when macOS reports a permission change, the Mac layer sends that ev
 
 Four rules are plain calculations instead: which screens Windows App fills, which of those are guarded, where the cursor may go, and whether the app has frozen. The same input always gives the same answer, so the order of events can't affect them. The rules that handle events use the first two. The Mac layer calls the third directly, because every mouse movement waits for the answer. The watchdog calls the fourth from its own thread, so it never waits for a frozen main thread.
 
-The rules that handle events also keep a few things to read at any time: the status for the interface, and the guarded screens and all screens for the Mac layer. Both lists always come from the same check.
+The rules that handle events also keep a few things to read at any time: the status and whether the app is enabled, for the interface, and the guarded screens and all screens, for the Mac layer. Both lists always come from the same check.
 
 The interface uses SwiftUI, with AppKit only where SwiftUI can't do the job. We expect to need AppKit for:
 
 - bringing a window to the front
 - noticing which app is in front, and which screens have a camera notch
-- quitting
+- quitting, and noticing that the app is about to quit
+- saying why the app can't open, before SwiftUI starts
 
 SwiftUI's menu bar icon opens the menu with both left and right click, so it doesn't need AppKit.
 
@@ -70,6 +71,8 @@ A folder is added with its first file, so some of these don't exist yet. Xcode p
 
 A new install starts enabled, in the mode "Always, even if I'm using another app", at 8 points, with the "Menu bar" icon and "Open at login" off.
 
+If the app doesn't know a saved reason for being off, it stays off and shows "Off". If it doesn't know the saved mode, it uses the one for a new install. The text saved for each reason and mode must never change.
+
 ## Safety rules
 
 An early prototype probably left a Mac unable to click until it was restarted. The likely cause was losing its permission while holding the mouse. Never weaken these rules without a new decision from the maintainer:
@@ -79,7 +82,7 @@ An early prototype probably left a Mac unable to click until it was restarted. T
 3. **Quit if the permission is gone and the app has held the mouse since it opened.** This applies even when the app is off. It counts as having held the mouse only once macOS has let it start. This is a normal quit. macOS doesn't document the message about permission changes, so the regular check looks at the permission too.
 4. **Never switch back on after a problem.** If macOS stops the app or refuses to start it, the app switches off and says so. Only the user can switch it on again: "off" and the reason are saved until they choose Enabled, even if the app is reopened or the Mac restarts. When macOS stops or refuses it, the app checks its permission again straight away, even during the wait in rule 2. If the permission is gone, that is the cause, so rule 3 applies instead, or the app stays enabled and needs permission if it hasn't held the mouse. A message that macOS stopped the app counts even if it arrives after the app has let go.
 5. **Quit if the app freezes.** A watchdog on its own thread ends the app if the main thread doesn't respond for 4 seconds. Time when the Mac is asleep doesn't count, so every time passed to the rules comes from a clock that pauses during sleep.
-6. **Start switched off after a bad ending.** The app leaves a marker when it opens and removes it on a normal quit. If the marker is still there next time, the last run ended badly, and rule 4 applies.
+6. **Start switched off after a bad ending.** The app leaves a marker when it opens and removes it on a normal quit. If the marker is still there next time, the last run ended badly, and rule 4 applies. Each copy has its own marker. Restarting, shutting down or logging out normally counts as a normal quit, but ending the app with `kill` doesn't.
 7. **Never move the cursor directly.** Only change the position in the mouse event. Moving the cursor made it stick.
 
 Mouse movements are handled on the main thread. That code only does a quick calculation: no files, logging or window checks. If opening a window makes the cursor stutter, the handling could move to its own thread. The watchdog must then check that thread as well as the main one, and the maintainer decides first.
@@ -87,6 +90,8 @@ Mouse movements are handled on the main thread. That code only does a quick calc
 ### One copy at a time
 
 Two copies would both change the same mouse movements. When the app opens, it locks `~/Library/Application Support/TopEdgeGuard/running.lock`, which the installed and development copies share, before it touches the marker or the mouse. If the file is already locked, it says that TopEdgeGuard is already running, then closes. macOS removes the lock when the app ends, however it ends.
+
+If the app can't create the lock or the marker, for example because the disk is full, it says that it couldn't open, then closes. Without them, it couldn't notice another copy or a bad ending.
 
 ## Interface
 
