@@ -98,6 +98,7 @@ private struct Story {
         if mayBeHolding && isOff { return "held the mouse while off" }
         if mayBeHolding && isWaiting { return "held the mouse during the wait" }
         if mayBeHolding != (rules.status == .keepingMenuBarHidden) && !hasQuit { return "showed the wrong status" }
+        if rules.isEnabled == isOff { return "was wrong about being enabled" }
         if mayBeHolding == rules.guardedScreens.isEmpty && !hasQuit { return "listed the wrong guarded screens" }
         return nil
     }

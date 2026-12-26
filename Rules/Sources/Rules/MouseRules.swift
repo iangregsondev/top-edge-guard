@@ -3,6 +3,8 @@
 /// It remembers what has happened since the app opened, so the order of events matters.
 public struct MouseRules: Sendable {
     public private(set) var status: Status
+    /// Whether the user wants the app to work. It may still need permission, or be paused.
+    public var isEnabled: Bool { offReason == nil }
     /// The screens to stop the cursor on. Empty unless the app should hold the mouse.
     public private(set) var guardedScreens: [Screen]
     /// Every screen, from the same check as `guardedScreens`.
