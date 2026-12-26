@@ -2,7 +2,7 @@
 
 How TopEdgeGuard is put together, where new code goes, and how it is run and tested.
 
-> **Most of the app isn't built yet.** So far there is a menu bar icon with a Quit item, and the rules for which screens are guarded and where the cursor stops. The app doesn't use those rules yet. The rest of this page describes the design we agreed. Update it when the code turns out differently.
+> **Most of the app isn't built yet.** So far there is a menu bar icon with a Quit item, and all the rules, such as which screens are guarded, where the cursor stops and when to hold the mouse. The app doesn't use the rules yet. The rest of this page describes the design we agreed. Update it when the code turns out differently.
 
 ## Overview
 
@@ -20,7 +20,9 @@ The code has three parts:
 
 For example, when macOS reports a permission change, the Mac layer sends that event to the rules. The rules return "let go of the mouse", and the Mac layer does it. See [ADR 0001](adr/0001-rules-return-actions.md).
 
-Three rules are plain calculations instead: which screens Windows App fills, which of those are guarded, and where the cursor may go. The same input always gives the same answer, so the order of events can't affect them. The rules that handle events use the first two. The Mac layer calls the third directly, because every mouse movement waits for the answer.
+Four rules are plain calculations instead: which screens Windows App fills, which of those are guarded, where the cursor may go, and whether the app has frozen. The same input always gives the same answer, so the order of events can't affect them. The rules that handle events use the first two. The Mac layer calls the third directly, because every mouse movement waits for the answer. The watchdog calls the fourth from its own thread, so it never waits for a frozen main thread.
+
+The rules that handle events also keep a few things to read at any time: the status for the interface, and the guarded screens and all screens for the Mac layer. Both lists always come from the same check.
 
 The interface uses SwiftUI, with AppKit only where SwiftUI can't do the job. We expect to need AppKit for:
 
@@ -63,7 +65,7 @@ A folder is added with its first file, so some of these don't exist yet. Xcode p
 - The cursor stops at the chosen distance from the top: 8, 12 or 16 points. A fast movement that would go past the top is stopped there too. 4 points was tried and still let the menu bar drop down.
 - Moving and dragging are both stopped. The cursor can still slide sideways.
 - Holding Cmd lets the cursor pass through. So does another screen directly above, but only along the part of the edge that the other screen touches.
-- The app checks windows, screens and its permission every 0.5 seconds, and as soon as a different app comes to the front. It reads which app owns a window and where the window is, never what's in it.
+- The app checks windows, screens and its permission every 0.5 seconds, and as soon as a different app comes to the front. It also checks when it opens, and when the user chooses Enabled or changes the mode. It reads which app owns a window and where the window is, never what's in it.
 - It receives mouse movements and drags only, never clicks or keys.
 
 A new install starts enabled, in the mode "Always, even if I'm using another app", at 8 points, with the "Menu bar" icon and "Open at login" off.
@@ -72,11 +74,11 @@ A new install starts enabled, in the mode "Always, even if I'm using another app
 
 An early prototype probably left a Mac unable to click until it was restarted. The likely cause was losing its permission while holding the mouse. Never weaken these rules without a new decision from the maintainer:
 
-1. **Hold the mouse only while a screen is guarded,** and never while System Settings is in front. Let go as soon as macOS says it came to the front, with the regular check as a backup.
-2. **When any app's permission changes, let go first.** Wait 1 second before checking, and start the wait again if another change arrives. Nothing may hold the mouse during the wait, including the regular check.
-3. **Quit if the permission is gone and the app has held the mouse since it opened.** This is a normal quit. macOS doesn't document the message about permission changes, so the regular check looks at the permission too.
-4. **Never switch back on after a problem.** If macOS stops the app or refuses to start it, the app switches off and says so. Only the user can switch it on again: "off" and the reason are saved until they choose Enabled, even if the app is reopened or the Mac restarts.
-5. **Quit if the app freezes.** A watchdog on its own thread ends the app if the main thread doesn't respond for 4 seconds. Time when the Mac is asleep doesn't count.
+1. **Hold the mouse only while a screen is guarded,** and never while System Settings is in front. Let go as soon as macOS says it came to the front, with the regular check as a backup. If macOS can't say which app is in front, the app uses the last one it knew.
+2. **When any app's permission changes, let go first.** Wait 1 second before checking, and start the wait again if another change arrives. Nothing may hold the mouse during the wait, including the regular check. The first check after that second ends the wait. Earlier ones are ignored, apart from which app is in front.
+3. **Quit if the permission is gone and the app has held the mouse since it opened.** This applies even when the app is off. It counts as having held the mouse only once macOS has let it start. This is a normal quit. macOS doesn't document the message about permission changes, so the regular check looks at the permission too.
+4. **Never switch back on after a problem.** If macOS stops the app or refuses to start it, the app switches off and says so. Only the user can switch it on again: "off" and the reason are saved until they choose Enabled, even if the app is reopened or the Mac restarts. When macOS stops or refuses it, the app checks its permission again straight away, even during the wait in rule 2. If the permission is gone, that is the cause, so rule 3 applies instead, or the app stays enabled and needs permission if it hasn't held the mouse. A message that macOS stopped the app counts even if it arrives after the app has let go.
+5. **Quit if the app freezes.** A watchdog on its own thread ends the app if the main thread doesn't respond for 4 seconds. Time when the Mac is asleep doesn't count, so every time passed to the rules comes from a clock that pauses during sleep.
 6. **Start switched off after a bad ending.** The app leaves a marker when it opens and removes it on a normal quit. If the marker is still there next time, the last run ended badly, and rule 4 applies.
 7. **Never move the cursor directly.** Only change the position in the mouse event. Moving the cursor made it stick.
 
@@ -99,8 +101,8 @@ More than one row can fit. Show the first that does, from the top:
 
 | Status | When |
 | --- | --- |
-| Off: macOS stopped it. Choose Enabled to restart | macOS stopped the app holding the mouse |
-| Off: couldn't start. Choose Enabled to try again | macOS refused to let it hold the mouse. It tries only once. |
+| Off: macOS stopped it. Choose Enabled to restart | macOS stopped the app holding the mouse, and the permission was still there |
+| Off: couldn't start. Choose Enabled to try again | macOS refused to let it hold the mouse, and the permission was still there. It tries only once. |
 | Off: didn't close properly last time. Choose Enabled to restart | After a bad ending |
 | Off | The user switched it off |
 | Needs permission in System Settings | Enabled, but the last check found no permission |
@@ -149,6 +151,7 @@ The package contains no scripts of ours, because they would run with full contro
 - If another screen sits directly above, the cursor can touch the top edge on its way there, so the menu bar may drop down.
 - The app can't tell a freeze from a power cut, so it starts switched off after both.
 - When it quits because the permission was lost, nothing says so until it's opened again.
+- If macOS stops or refuses the app and still reports a permission that has just gone, the app switches off with the wrong reason. It has already let go, so the mouse is safe.
 
 ## Testing
 
