@@ -58,6 +58,10 @@ _Avoid_: State, message
 An end to the app that wasn't a **normal quit**, such as a freeze, a forced quit or a forced restart. The app starts switched off afterwards.
 _Avoid_: Crash, unclean shutdown
 
+**Problem**:
+A reason for being switched off that the user didn't choose: macOS stopped the app, macOS refused to let it start, or the last run had a **bad ending**. It lasts until the user chooses **Enabled**. Losing the **permission** isn't one.
+_Avoid_: Error, failure, fault
+
 **Normal quit**:
 An end to the app that was chosen or planned, including quitting because the **permission** was lost.
 _Avoid_: Clean exit, termination

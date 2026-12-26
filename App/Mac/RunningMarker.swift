@@ -1,8 +1,9 @@
 import Foundation
 
-/// A file that's there only while this copy is running. Each copy has its own.
+/// A file that this copy leaves when it opens. Each copy has its own.
 ///
-/// If it's already there when the app opens, the last run ended badly.
+/// If it's already there, the last run ended badly, or the app was off because of a problem
+/// when it quit. Either way, the app must start switched off.
 enum RunningMarker {
     /// Leaves the marker, and returns whether the last run's marker was still there.
     static func leave(in folder: URL) throws(OpeningFailure) -> Bool {

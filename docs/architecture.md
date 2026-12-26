@@ -82,7 +82,7 @@ An early prototype probably left a Mac unable to click until it was restarted. T
 3. **Quit if the permission is gone and the app has held the mouse since it opened.** This applies even when the app is off. It counts as having held the mouse only once macOS has let it start. This is a normal quit. macOS doesn't document the message about permission changes, so the regular check looks at the permission too.
 4. **Never switch back on after a problem.** If macOS stops the app or refuses to start it, the app switches off and says so. Only the user can switch it on again: "off" and the reason are saved until they choose Enabled, even if the app is reopened or the Mac restarts. When macOS stops or refuses it, the app checks its permission again straight away, even during the wait in rule 2. If the permission is gone, that is the cause, so rule 3 applies instead, or the app stays enabled and needs permission if it hasn't held the mouse. A message that macOS stopped the app counts even if it arrives after the app has let go.
 5. **Quit if the app freezes.** A watchdog on its own thread ends the app if the main thread doesn't respond for 4 seconds. Time when the Mac is asleep doesn't count, so every time passed to the rules comes from a clock that pauses during sleep.
-6. **Start switched off after a bad ending.** The app leaves a marker when it opens and removes it on a normal quit. If the marker is still there next time, the last run ended badly, and rule 4 applies. Each copy has its own marker. Restarting, shutting down or logging out normally counts as a normal quit, but ending the app with `kill` doesn't.
+6. **Start switched off after a bad ending.** The app leaves a marker when it opens and removes it on a normal quit, unless it's off because of a problem. The reason it saved could be lost, for example if the disk is full, so the marker makes sure it still starts off. If the marker is there next time, the app starts switched off, and rule 4 applies. Each copy has its own marker. Restarting, shutting down or logging out normally counts as a normal quit, but ending the app with `kill` doesn't.
 7. **Never move the cursor directly.** Only change the position in the mouse event. Moving the cursor made it stick.
 
 Mouse movements are handled on the main thread. That code only does a quick calculation: no files, logging or window checks. If opening a window makes the cursor stutter, the handling could move to its own thread. The watchdog must then check that thread as well as the main one, and the maintainer decides first.
@@ -108,7 +108,7 @@ More than one row can fit. Show the first that does, from the top:
 | --- | --- |
 | Off: macOS stopped it. Choose Enabled to restart | macOS stopped the app holding the mouse, and the permission was still there |
 | Off: couldn't start. Choose Enabled to try again | macOS refused to let it hold the mouse, and the permission was still there. It tries only once. |
-| Off: didn't close properly last time. Choose Enabled to restart | After a bad ending |
+| Off: didn't close properly last time. Choose Enabled to restart | After a bad ending, or after a problem if the reason couldn't be saved |
 | Off | The user switched it off |
 | Needs permission in System Settings | Enabled, but the last check found no permission |
 | On: paused for a moment after a permission change | The 1-second wait in safety rule 2 |
@@ -155,6 +155,7 @@ The package contains no scripts of ours, because they would run with full contro
 - On a screen with a camera notch, a large window that isn't in full screen can count as filling the screen if the Dock is hidden.
 - If another screen sits directly above, the cursor can touch the top edge on its way there, so the menu bar may drop down.
 - The app can't tell a freeze from a power cut, so it starts switched off after both.
+- If the reason for being off couldn't be saved, the status may say that the app didn't close properly last time, even if macOS stopped it or refused to start it. It still starts switched off.
 - When it quits because the permission was lost, nothing says so until it's opened again.
 - If macOS stops or refuses the app and still reports a permission that has just gone, the app switches off with the wrong reason. It has already let go, so the mouse is safe.
 
@@ -188,7 +189,7 @@ Automated tests show that the rules decide correctly. Only a real mouse can show
 | 2 and 3. Permission changes | The full order of events, including the wait | With the development copy, run `sleep 10; tccutil reset Accessibility com.iangregson.TopEdgeGuard.dev` in Terminal. Go straight back to Windows App in full screen and check that the cursor is being stopped. When the 10 seconds are up, the app quits and clicks still work. |
 | 4. Stay off after a problem | Stays off until the user chooses Enabled, even after reopening | None: hard to cause safely |
 | 5. Quit after a freeze | The 4-second limit | Use the development copy's freeze option: it quits by itself. Put the Mac to sleep and wake it: the app is still running. |
-| 6. Start off after a bad ending | Every combination | Force quit and reopen: it's off. Quit normally and reopen: it's still off. Choose Enabled, then restart the Mac normally: it's still on. |
+| 6. Start off after a bad ending | Every combination | Force quit and reopen: it's off. Quit normally and reopen: it's still off. Quit normally again, run `defaults delete com.iangregson.TopEdgeGuard.dev offReason` in Terminal and reopen: it's still off, even without the saved reason. Choose Enabled, then restart the Mac normally: it's still on. |
 | 7. Never move the cursor | None: check it in review | Move along the top edge while opening each window: no sticking or stutter. Repeat this when a window is added. |
 
 The delay in the permission test matters. If you ran the command straight away, switching to Terminal could already have made the app let go, and the test would pass without testing anything. Opening System Settings always makes it let go.

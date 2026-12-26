@@ -6,7 +6,8 @@ public enum OffReason: CaseIterable, Comparable, Sendable {
     case stoppedByMacOS
     /// macOS refused to let the app hold the mouse.
     case couldNotStart
-    /// The last run didn't end with a normal quit.
+    /// The last run didn't end with a normal quit, or it did after a problem whose reason
+    /// was lost. The marker can't tell which.
     case endedBadly
     /// The user switched it off.
     case chosenByUser
@@ -29,6 +30,14 @@ public enum OffReason: CaseIterable, Comparable, Sendable {
         case .couldNotStart: "couldNotStart"
         case .endedBadly: "endedBadly"
         case .chosenByUser: "chosenByUser"
+        }
+    }
+
+    /// Whether something went wrong, instead of the user switching the app off.
+    var isProblem: Bool {
+        switch self {
+        case .stoppedByMacOS, .couldNotStart, .endedBadly: true
+        case .chosenByUser: false
         }
     }
 
